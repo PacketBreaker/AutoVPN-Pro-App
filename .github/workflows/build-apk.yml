@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Eng. Abdelrahman Rabie. All rights reserved.
+# AutoVPN-Pro Android APK build - runs on every push to main.
+# If a source.zip bundle is present, it is extracted and committed first.
+name: Build AutoVPN-Pro APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source bundle if present
+        run: |
+          if [ -f source.zip ]; then
+            echo "source.zip found - extracting and committing source"
+            unzip -o source.zip -d extracted
+            rsync -a extracted/ ./ --exclude '.github/workflows/build-apk.yml'
+            rm -rf extracted source.zip
+            git config user.name "Abdelrahman Rabie"
+            git config user.email "abdelrahman.sec@hotmail.com"
+            git add -A
+            git commit -m "Add AutoVPN-Pro Android app source" || echo "nothing to commit"
+            git push origin HEAD:main || echo "push skipped"
+          else
+            echo "no source.zip - building from repo source"
+          fi
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Build release APK (arm64)
+        run: flutter build apk --release --target-platform android-arm64
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: autovpn-pro-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
