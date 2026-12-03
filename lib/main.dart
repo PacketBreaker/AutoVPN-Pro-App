@@ -4,8 +4,6 @@ import 'providers/app_state.dart';
 import 'services/storage_service.dart';
 import 'screens/home_screen.dart';
 import 'theme.dart';
-import 'models/dns_server.dart';
-import 'models/dnstt_config.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
