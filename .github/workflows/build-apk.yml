@@ -20,8 +20,10 @@ jobs:
           if [ -f source.zip ]; then
             echo "source.zip found - extracting and committing source"
             unzip -o source.zip -d extracted
-            rsync -a extracted/ ./ --exclude '.github/workflows/build-apk.yml'
+            rsync -a extracted/ ./ --exclude '.github/'
             rm -rf extracted source.zip
+            sed -i 's/gradle-8.14-all.zip/gradle-9.3.1-all.zip/' android/gradle/wrapper/gradle-wrapper.properties
+            sed -i 's/version "8.11.1"/version "9.0.0"/' android/settings.gradle.kts
             git config user.name "Abdelrahman Rabie"
             git config user.email "abdelrahman.sec@hotmail.com"
             git add -A
