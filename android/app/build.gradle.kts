@@ -32,6 +32,16 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        getByName("debug") {
+            // AGP drops v1 (JAR) signing when minSdk >= 24, but some OEM
+            // package installers reject a v2-only sideload with
+            // "App not installed". Force both v1 and v2 for max compat.
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
