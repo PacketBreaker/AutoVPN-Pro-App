@@ -585,21 +585,15 @@ class ConfigManagementScreen extends StatelessWidget {
 
   Future<void> _saveJsonFile(BuildContext context, String jsonString, String fileName) async {
     try {
-      final isDesktop = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
       final bytes = utf8.encode(jsonString);
 
-      final result = await FilePicker.platform.saveFile(
+      final result = await FilePicker.saveFile(
         dialogTitle: 'Save $fileName',
         fileName: fileName,
-        type: isDesktop ? FileType.any : FileType.custom,
-        allowedExtensions: isDesktop ? null : ['json'],
-        bytes: isDesktop ? null : Uint8List.fromList(bytes),
+        bytes: Uint8List.fromList(bytes),
       );
 
       if (result != null) {
-        if (isDesktop) {
-          await File(result).writeAsString(jsonString);
-        }
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Saved to file'), backgroundColor: Colors.green),
@@ -617,22 +611,21 @@ class ConfigManagementScreen extends StatelessWidget {
 
   Future<void> _importFromFile(BuildContext context) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
 
-      if (result == null || result.files.isEmpty) return;
+      if (files.isEmpty) return;
 
-      final file = result.files.single;
+      final file = files.single;
       String jsonString;
 
-      if (file.bytes != null) {
-        jsonString = utf8.decode(file.bytes!);
-      } else if (file.path != null) {
+      if (file.path != null) {
         jsonString = await File(file.path!).readAsString();
       } else {
-        throw Exception('Could not read file');
+        final bytes = await file.readAsBytes();
+        jsonString = utf8.decode(bytes);
       }
 
       final configs = ConfigImportExportService.importConfigsFromJson(jsonString);
